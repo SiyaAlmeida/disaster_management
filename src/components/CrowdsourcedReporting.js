@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { addReport } from '../reportStore';
 import './CrowdsourcedReporting.css';
 import FloatingEmergencyButton from "./FloatingEmergencyButton";
 // filepath: /Users/smithdcunha/Desktop/Disaster_Management/my-app/src/components/CrowdsourcedReporting.js
@@ -155,6 +156,8 @@ const SeverityLevel = ({ severity, setSeverity }) => {
 };
 
 // Main Reporting Form Component
+const DRAFT_KEY = 'reportDraft_v1';
+
 const ReportingForm = () => {
   const [formData, setFormData] = useState({
     location: '',
@@ -166,6 +169,24 @@ const ReportingForm = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Load draft on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setFormData({ ...formData, ...parsed, files: [] });
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Autosave draft
+  useEffect(() => {
+    const { files, ...serializable } = formData;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(serializable));
+  }, [formData]);
 
   const handleGetCurrentLocation = () => {
     if (navigator.geolocation) {
@@ -186,23 +207,57 @@ const ReportingForm = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      alert('Report submitted successfully! Thank you for helping keep our oceans safe.');
-      setFormData({
-        location: '',
-        hazardType: '',
-        severity: '',
-        description: '',
-        contactInfo: '',
-        files: []
+    // Convert first image to data URL for demo distribution
+    let media = null;
+    if (formData.files && formData.files[0]) {
+      media = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(formData.files[0]);
       });
-      setIsSubmitting(false);
-    }, 2000);
+    }
+
+    const payload = {
+      location: formData.location,
+      type: formData.hazardType || 'other',
+      severity: formData.severity || 'moderate',
+      description: formData.description,
+      contact: formData.contactInfo || '',
+      media,
+      source: 'Samudra-Setu - Public',
+      timestamp: new Date().toISOString(),
+      status: 'new'
+    };
+
+    addReport(payload);
+    alert('Report submitted. Authorities and community feed updated.');
+    setFormData({
+      location: '',
+      hazardType: '',
+      severity: '',
+      description: '',
+      contactInfo: '',
+      files: []
+    });
+    localStorage.removeItem(DRAFT_KEY);
+    setIsSubmitting(false);
   };
+
+  // Background sync stub when coming online
+  useEffect(() => {
+    const onOnline = () => {
+      const pending = localStorage.getItem(DRAFT_KEY);
+      if (pending) {
+        console.log('Background sync: draft present, keep saved for user confirmation.');
+      }
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
 
   return (
     <form className="reporting-form" onSubmit={handleSubmit}>

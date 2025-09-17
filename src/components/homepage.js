@@ -34,10 +34,10 @@ const HeroSection = () => {
       <div className="hero-content">
         <h1 className="hero-title">
           Disaster Management<br />
-          with <span className="brand-highlight">ResQ-Mate.</span>
+          with <span className="brand-highlight">Samudra-Setu.</span>
         </h1>
         <p className="hero-subtitle">
-          Disasters don't wait but with <strong>ResQ-Mate</strong>, you'll always be one step ahead.
+          Disasters don't wait but with <strong>Samudra-Setu</strong>, you'll always be one step ahead.
         </p>
         
         <div className="action-buttons">

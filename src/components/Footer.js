@@ -4,24 +4,9 @@ import './Footer.css';
 // Social Media Icons Component
 const SocialIcons = () => {
   const socialLinks = [
-    {
-      name: 'Facebook',
-      icon: '📘',
-      url: 'https://facebook.com/resqmate',
-      color: '#4267B2'
-    },
-    {
-      name: 'Twitter',
-      icon: '🐦',
-      url: 'https://twitter.com/resqmate',
-      color: '#1DA1F2'
-    },
-    {
-      name: 'Instagram',
-      icon: '📷',
-      url: 'https://instagram.com/resqmate',
-      color: '#E4405F'
-    }
+    { name: 'Facebook', icon: '', url: 'https://facebook.com/samudra-setu', color: '#4267B2' },
+    { name: 'Twitter', icon: '', url: 'https://twitter.com/samudra-setu', color: '#1DA1F2' },
+    { name: 'Instagram', icon: '', url: 'https://instagram.com/samudra-setu', color: '#E4405F' }
   ];
 
   return (
@@ -35,7 +20,7 @@ const SocialIcons = () => {
           rel="noopener noreferrer"
           style={{ '--hover-color': social.color }}
         >
-          <span className="social-icon">{social.icon}</span>
+          <span className="social-icon" aria-hidden="true"></span>
         </a>
       ))}
     </div>
@@ -65,10 +50,8 @@ const FooterLogo = () => {
   return (
     <div className="footer-logo-section">
       <div className="footer-logo">
-        <div className="logo-icon">
-          <div className="flame-icon">🔥</div>
-        </div>
-        <h2 className="brand-name">ResQ-Mate</h2>
+        <div className="logo-icon"><div className="flame-icon" aria-hidden="true"></div></div>
+        <h2 className="brand-name">Samudra-Setu</h2>
       </div>
       <SocialIcons />
     </div>
@@ -120,7 +103,7 @@ const Footer = () => {
           </div>
         </div>
         <div className="footer-bottom">
-          <p className="copyright">©2025 - ResQ.vercel.app</p>
+          <p className="copyright">©2025 - Samudra-Setu</p>
         </div>
       </div>
     </footer>

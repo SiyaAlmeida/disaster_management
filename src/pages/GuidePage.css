@@ -1,7 +1,7 @@
 /* Base Styles */
 .guide-page {
   min-height: 90vh;
-  background-color: #f8f9fa;
+  background-color: var(--bg);
 }
 
 /* Header Styles (matching main theme) */
@@ -117,10 +117,10 @@
 
 /* Feature Cards */
 .feature-card {
-  background: white;
+  background: var(--bg-elevated);
   border-radius: 20px;
   padding: 2.5rem 2rem;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--elevation-1);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -129,8 +129,8 @@
 
 .feature-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-  border-color: #e74c3c;
+  box-shadow: var(--elevation-2);
+  border-color: var(--brand);
 }
 
 .card-icon {
@@ -154,7 +154,7 @@
 .card-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #2c3e50;
+  color: var(--text);
   margin-bottom: 1.5rem;
 }
 
@@ -184,13 +184,13 @@
 }
 
 .feature-text {
-  color: #4a5568;
+  color: var(--muted);
 }
 
 .explore-btn {
   background: transparent;
-  color: #e74c3c;
-  border: 2px solid #e74c3c;
+  color: var(--brand);
+  border: 2px solid var(--brand);
   padding: 0.75rem 2rem;
   border-radius: 25px;
   font-weight: 600;
@@ -202,10 +202,10 @@
 }
 
 .explore-btn:hover {
-  background-color: #e74c3c;
-  color: white;
+  background-color: var(--brand);
+  color: var(--brand-contrast);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+  box-shadow: var(--elevation-1);
 }
 
 /* Icon Styles */
@@ -229,10 +229,10 @@
 .phone {
   width: 50px;
   height: 80px;
-  background: linear-gradient(135deg, #4a90e2, #357abd);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   border-radius: 8px;
   position: relative;
-  box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+  box-shadow: var(--elevation-1);
 }
 
 .phone-screen {
@@ -260,7 +260,7 @@
 .contact-dot {
   width: 6px;
   height: 6px;
-  background: #e74c3c;
+  background: var(--accent);
   border-radius: 50%;
 }
 
@@ -339,12 +339,12 @@
 .shield {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #28a745, #1e7e34);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+  box-shadow: var(--elevation-1);
 }
 
 .shield-inner {
@@ -456,7 +456,7 @@
 
 .news-title {
   font-size: 6px;
-  color: #e74c3c;
+  color: var(--accent);
   font-weight: bold;
   margin-bottom: 2px;
   text-align: center;

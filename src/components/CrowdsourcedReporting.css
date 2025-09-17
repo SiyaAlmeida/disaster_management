@@ -1,13 +1,13 @@
 /* Base Styles */
 .crowdsourced-reporting {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--bg);
 }
 
 /* Header Styles (matching main theme) */
 .header {
-  background-color: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(180deg, rgba(0, 150, 255, 0.12), rgba(0,0,0,0)) , var(--bg-elevated);
+  box-shadow: 0 4px 16px var(--shadow-color);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -30,12 +30,12 @@
 .logo-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  background: linear-gradient(135deg, var(--ocean-500), var(--ocean-700));
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+  box-shadow: 0 4px 15px var(--shadow-color);
 }
 
 .flame-icon {
@@ -57,7 +57,7 @@
 
 .nav-link {
   text-decoration: none;
-  color: #333;
+  color: var(--text);
   font-weight: 500;
   font-size: 1rem;
   padding: 0.5rem 0;
@@ -66,7 +66,7 @@
 
 .nav-link:hover,
 .nav-link.active {
-  color: #e74c3c;
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -88,12 +88,12 @@
 
 .sign-in-btn {
   background-color: transparent;
-  color: #333;
+  color: var(--text);
 }
 
 .sign-up-btn {
-  background-color: #e74c3c;
-  color: white;
+  background-color: var(--brand);
+  color: var(--brand-contrast);
 }
 
 /* Main Content */
@@ -111,13 +111,13 @@
 .page-title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #2c3e50;
+  color: var(--text);
   margin-bottom: 1rem;
 }
 
 .page-subtitle {
   font-size: 1.1rem;
-  color: #6c757d;
+  color: var(--muted);
   max-width: 600px;
   margin: 0 auto;
   line-height: 1.6;
@@ -131,9 +131,9 @@
 }
 
 .form-section {
-  background: white;
+  background: var(--bg-elevated);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 20px var(--shadow-color);
   overflow: hidden;
 }
 
@@ -170,7 +170,7 @@
 .form-input,
 .form-textarea {
   padding: 0.875rem 1rem;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--sand-200);
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.3s ease;
@@ -180,7 +180,7 @@
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #e74c3c;
+  border-color: var(--brand);
 }
 
 .form-textarea {
@@ -199,8 +199,8 @@
 }
 
 .location-btn {
-  background-color: #e74c3c;
-  color: white;
+  background-color: var(--brand);
+  color: var(--brand-contrast);
   border: none;
   padding: 0.875rem 1rem;
   border-radius: 8px;
@@ -211,7 +211,7 @@
 }
 
 .location-btn:hover {
-  background-color: #c0392b;
+  background-color: var(--ocean-700);
 }
 
 /* Hazard Categories Grid */
@@ -223,23 +223,23 @@
 
 .hazard-card {
   padding: 1.5rem;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--sand-200);
   border-radius: 12px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: white;
+  background: var(--bg-elevated);
 }
 
 .hazard-card:hover {
-  border-color: #e74c3c;
+  border-color: var(--brand);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.15);
+  box-shadow: 0 4px 12px var(--shadow-color);
 }
 
 .hazard-card.selected {
-  border-color: #e74c3c;
-  background-color: #fff5f5;
+  border-color: var(--brand);
+  background-color: rgba(0, 150, 255, 0.06);
 }
 
 .hazard-icon {
@@ -250,13 +250,13 @@
 .hazard-name {
   font-size: 1rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text);
   margin-bottom: 0.25rem;
 }
 
 .hazard-description {
   font-size: 0.875rem;
-  color: #6c757d;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -292,7 +292,7 @@
 
 /* File Upload */
 .file-upload-area {
-  border: 2px dashed #e9ecef;
+  border: 2px dashed var(--sand-200);
   border-radius: 12px;
   padding: 2rem;
   text-align: center;
@@ -300,7 +300,7 @@
 }
 
 .file-upload-area:hover {
-  border-color: #e74c3c;
+  border-color: var(--brand);
 }
 
 .file-input-hidden {
@@ -319,12 +319,12 @@
 .upload-text {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text);
   margin-bottom: 0.5rem;
 }
 
 .upload-subtext {
-  color: #6c757d;
+  color: var(--muted);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -343,7 +343,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem;
-  background: #f8f9fa;
+  background: var(--sand-200);
   border-radius: 8px;
 }
 
@@ -359,12 +359,12 @@
 
 .file-name {
   font-size: 0.9rem;
-  color: #2c3e50;
+  color: var(--text);
 }
 
 .remove-file-btn {
-  background: #dc3545;
-  color: white;
+  background: var(--coral-500);
+  color: var(--brand-contrast);
   border: none;
   border-radius: 50%;
   width: 24px;
@@ -379,13 +379,13 @@
 /* Form Actions */
 .form-actions {
   padding-top: 1rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--sand-200);
 }
 
 .submit-btn {
   width: 100%;
-  background-color: #e74c3c;
-  color: white;
+  background-color: var(--brand);
+  color: var(--brand-contrast);
   border: none;
   padding: 1rem 2rem;
   font-size: 1.1rem;
@@ -400,9 +400,9 @@
 }
 
 .submit-btn:hover:not(:disabled) {
-  background-color: #c0392b;
+  background-color: var(--ocean-700);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+  box-shadow: 0 4px 12px var(--shadow-color);
 }
 
 .submit-btn:disabled {

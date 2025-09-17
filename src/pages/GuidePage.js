@@ -151,7 +151,7 @@ const GuidePage = () => {
     <div className="guide-page">
       <main className="main-content">
         <div className="page-header">
-          <h1 className="page-title">Guide to ResQ-MAte</h1>
+          <h1 className="page-title">Guide to Samudra-Setu</h1>
           <p className="page-subtitle">Let us give a road-map to our services</p>
         </div>
 

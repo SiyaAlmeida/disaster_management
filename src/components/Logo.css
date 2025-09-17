@@ -6,15 +6,12 @@
 .logo-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  background: linear-gradient(135deg, var(--accent), var(--brand));
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+  box-shadow: var(--elevation-1);
 }
 
-.flame-icon {
-  font-size: 24px;
-  filter: brightness(0) invert(1);
-}
+.flame-icon { width: 22px; height: 22px; background: #fff; border-radius: 4px; }

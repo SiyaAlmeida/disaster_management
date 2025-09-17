@@ -1,7 +1,7 @@
 /* Footer Styles */
 .footer {
-  background-color: #f8f9fa;
-  border-top: 1px solid #e9ecef;
+  background-color: var(--bg);
+  border-top: 1px solid var(--sand-200);
   padding: 3rem 0 1rem;
   margin-top: 4rem;
 }
@@ -35,12 +35,12 @@
 .logo-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  background: linear-gradient(135deg, var(--ocean-500), var(--ocean-700));
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+  box-shadow: 0 4px 15px var(--shadow-color);
 }
 
 .flame-icon {
@@ -51,7 +51,7 @@
 .brand-name {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #2c3e50;
+  color: var(--text);
   margin: 0;
 }
 
@@ -68,11 +68,11 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #ffffff;
-  border: 2px solid #e9ecef;
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--sand-200);
   text-decoration: none;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 .social-link:hover {
@@ -107,7 +107,7 @@
 .column-title {
   font-size: 1.125rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text);
   margin: 0 0 0.5rem 0;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .column-link {
-  color: #6c757d;
+  color: var(--muted);
   text-decoration: none;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -134,19 +134,19 @@
 }
 
 .column-link:hover {
-  color: #e74c3c;
+  color: var(--brand);
   text-decoration: none;
 }
 
 /* Footer Bottom */
 .footer-bottom {
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--sand-200);
   padding-top: 1.5rem;
   text-align: center;
 }
 
 .copyright {
-  color: #6c757d;
+  color: var(--muted);
   font-size: 0.875rem;
   margin: 0;
 }

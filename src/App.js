@@ -34,15 +34,30 @@ import FloatingEmergencyButton from "./components/FloatingEmergencyButton";
 
 import AIFeaturesPage from "./components/AIFeaturesPage";
 
+import CommunityBulletin from "./components/CommunityBulletin";
+
 
 
 function App() {
+  const [theme, setTheme] = React.useState(() => {
+    const stored = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
+    if (stored === 'light' || stored === 'dark') return stored;
+    const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  });
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
 
   return (
 
     <Router>
 
-      <Header />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="main-content">
 
@@ -105,6 +120,9 @@ function App() {
           {/* Disaster Preparedness Page */}
 
           <Route path="/preparedness" element={<DisasterPreparedness />} />
+
+          {/* Community Bulletin Page */}
+          <Route path="/community" element={<CommunityBulletin />} />
 
         </Routes>
 

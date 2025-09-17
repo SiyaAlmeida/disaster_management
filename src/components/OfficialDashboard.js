@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getReports, subscribeReports } from '../reportStore';
 import { useNavigate } from 'react-router-dom';
 import './OfficialDashboard.css';
 
@@ -12,10 +13,10 @@ const SecureHeader = ({ user, onLogout }) => {
         <div className="logo-section">
           <div className="official-logo">
             <div className="logo-icon">
-              <div className="flame-icon">🔥</div>
+              <div className="flame-icon" aria-hidden="true"></div>
             </div>
             <div className="logo-text">
-              <span className="brand-name">ResQ-Mate</span>
+              <span className="brand-name">Samudra-Setu</span>
               <span className="official-badge">Official Dashboard</span>
             </div>
           </div>
@@ -38,7 +39,7 @@ const SecureHeader = ({ user, onLogout }) => {
             <span className="user-agency">{user.agency}</span>
           </div>
           <button className="logout-btn" onClick={onLogout}>
-            <span className="logout-icon">🔒</span>
+            <span className="logout-icon" aria-hidden="true"></span>
             Secure Logout
           </button>
         </div>
@@ -96,13 +97,29 @@ const OverviewDashboard = () => {
     { label: 'Agencies Connected', value: '47', change: '0', trend: 'neutral', color: '#6f42c1' }
   ];
 
-  const recentActivity = [
+  const [recentActivity, setRecentActivity] = useState([
     { time: '10:45 AM', type: 'Critical Alert', message: 'High waves detected at Marina Beach, Chennai', severity: 'critical' },
     { time: '10:32 AM', type: 'Report Verified', message: 'Coastal erosion report confirmed by field team', severity: 'info' },
     { time: '10:15 AM', type: 'Advisory Issued', message: 'Storm surge warning for Goa coastline', severity: 'warning' },
     { time: '09:58 AM', type: 'System Update', message: 'Social media monitoring enhanced', severity: 'info' },
     { time: '09:45 AM', type: 'Agency Alert', message: 'IMD coordination established for cyclone tracking', severity: 'success' }
-  ];
+  ]);
+
+  useEffect(() => {
+    const toAct = (r) => ({
+      time: new Date(r.timestamp).toLocaleTimeString(),
+      type: 'New Public Report',
+      message: `${r.severity.toUpperCase()} ${r.type} at ${r.location || 'unspecified'} — ${r.description?.slice(0,70)}`,
+      severity: r.severity === 'critical' ? 'critical' : 'warning'
+    });
+    const seed = getReports().map(toAct);
+    if (seed.length) setRecentActivity((prev) => [...seed, ...prev]);
+    const unsub = subscribeReports((r)=>{
+      const next = r ? [toAct(r)] : getReports().map(toAct);
+      setRecentActivity((prev)=>[...next, ...prev].slice(0,50));
+    });
+    return () => unsub();
+  }, []);
 
   return (
     <div className="overview-dashboard">
@@ -848,10 +865,8 @@ const OfficialDashboard = () => {
       <div className="login-required">
         <div className="login-container">
           <div className="login-header">
-            <div className="logo-icon">
-              <div className="flame-icon">🔥</div>
-            </div>
-            <h2>ResQ-Mate Official Dashboard</h2>
+            <div className="logo-icon"><div className="flame-icon" aria-hidden="true"></div></div>
+            <h2>Samudra-Setu Official Dashboard</h2>
             <p>Secure Access Required</p>
           </div>
           <div className="login-form">
@@ -860,7 +875,7 @@ const OfficialDashboard = () => {
               className="login-btn"
               onClick={() => setIsAuthenticated(true)}
             >
-              🔐 Official Login
+              Official Login
             </button>
           </div>
         </div>

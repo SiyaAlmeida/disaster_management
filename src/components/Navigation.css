@@ -21,27 +21,28 @@
   background: none;
   border: none;
   text-decoration: none;
-  color: #111111;
+  color: var(--text);
   font-weight: 500;
   font-size: 1rem;
   padding: 0.5rem 0;
   cursor: pointer;
   font-family: inherit;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, transform 0.2s ease;
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  color: #e74c3c;
+  color: var(--brand);
+  transform: translateY(-1px);
 }
 
 .nav-link.active {
-  color: #e74c3c;
+  color: var(--brand);
   font-weight: 600;
 }
 
 .nav-link:focus {
-  outline: 2px solid #007bff;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 4px;
 }

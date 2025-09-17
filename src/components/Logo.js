@@ -5,7 +5,7 @@ const Logo = () => {
   return (
     <div className="logo">
       <div className="logo-icon">
-        <div className="flame-icon">🔥</div>
+        <div className="flame-icon" aria-hidden="true"></div>
       </div>
     </div>
   );

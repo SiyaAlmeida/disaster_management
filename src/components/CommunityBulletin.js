@@ -1,52 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { getReports, subscribeReports } from '../reportStore';
 import { useNavigate } from 'react-router-dom';
 import './CommunityBulletin.css';
 
-// Header Component
-const Header = () => {
-  const navigate = useNavigate();
-  const location = window.location.pathname;
 
-  const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Community Bulletin', path: '/community' },
-    { name: 'Previous Disasters', path: '/disasters' },
-    { name: 'AI Chat', path: '/ai-chat' },
-    { name: 'HelpForm', path: '/help' }
-  ];
-
-  return (
-    <header className="header">
-      <div className="header-container">
-        <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-          <div className="logo-icon">
-            <div className="flame-icon">🔥</div>
-          </div>
-        </div>
-        <nav className="navigation">
-          <ul className="nav-list">
-            {navItems.map((item, index) => (
-              <li key={index} className="nav-item">
-                <button
-                  onClick={() => navigate(item.path)}
-                  className={`nav-link ${location === item.path ? 'active' : ''}`}
-                >
-                  {item.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="auth-buttons">
-          <button className="sign-in-btn">Sign In</button>
-          <button className="sign-up-btn">Sign Up</button>
-        </div>
-      </div>
-    </header>
-  );
-};
-
-// Live Alert Banner Component
+// Live Alert Banner Component (dismissible)
 const LiveAlertBanner = () => {
   const [alerts, setAlerts] = useState([
     {
@@ -76,14 +34,19 @@ const LiveAlertBanner = () => {
     }
   };
 
+  const [hidden, setHidden] = useState(false);
+
+  if (hidden) return null;
+
   return (
     <div className="live-alert-banner">
       <div className="alert-header">
-        <h3>🚨 Live Alerts</h3>
+        <h3>Live Alerts</h3>
         <div className="live-indicator">
           <div className="pulse-dot"></div>
           <span>LIVE</span>
         </div>
+        <button className="banner-dismiss" aria-label="Dismiss live alerts" onClick={() => setHidden(true)}>✖</button>
       </div>
       <div className="alerts-carousel">
         {alerts.map(alert => (
@@ -92,11 +55,7 @@ const LiveAlertBanner = () => {
             className={`alert-item ${alert.type}`}
             style={{ '--alert-color': getAlertColor(alert.type) }}
           >
-            <div className="alert-icon">
-              {alert.type === 'critical' && '🔴'}
-              {alert.type === 'warning' && '🟠'}
-              {alert.type === 'info' && '🔵'}
-            </div>
+            <div className="alert-icon" aria-hidden="true"></div>
             <div className="alert-content">
               <div className="alert-message">{alert.message}</div>
               <div className="alert-metadata">
@@ -143,7 +102,7 @@ const BulletinFilters = ({ activeFilter, setActiveFilter, searchTerm, setSearchT
             className={`filter-tab ${activeFilter === filter.id ? 'active' : ''}`}
             onClick={() => setActiveFilter(filter.id)}
           >
-            <span className="filter-icon">{filter.icon}</span>
+            <span className="filter-icon" aria-hidden="true"></span>
             <span className="filter-name">{filter.name}</span>
             <span className="filter-count">{filter.count}</span>
           </button>
@@ -154,10 +113,13 @@ const BulletinFilters = ({ activeFilter, setActiveFilter, searchTerm, setSearchT
 };
 
 // Bulletin Post Component
-const BulletinPost = ({ post }) => {
+const BulletinPost = ({ post, threadCount = 0, onViewThread }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [likes, setLikes] = useState(post.likes);
   const [isLiked, setIsLiked] = useState(false);
+
+  const isVerifiedSource = /INCOIS|IMD|Official|Authority|Coast Guard|Tsunami Centre/i.test(post.source || '');
+  const credibility = isVerifiedSource ? 'official' : /Moderator|ResQ/i.test(post.source || '') ? 'trusted' : 'community';
 
   const getPostTypeColor = (type) => {
     switch (type) {
@@ -200,10 +162,16 @@ const BulletinPost = ({ post }) => {
           <div className="post-source">
             <img src={post.authorAvatar} alt="Author" className="author-avatar" />
             <div className="source-info">
-              <span className="source-name">{post.source}</span>
+              <span className="source-name">
+                {post.source}
+                {isVerifiedSource && <span className="verified-tick" title="Verified source">✔</span>}
+              </span>
               <span className="post-time">{post.timestamp}</span>
             </div>
           </div>
+          <span className={`credibility-badge ${credibility}`} title="Source credibility">
+            {credibility === 'official' ? 'Official' : credibility === 'trusted' ? 'Trusted' : 'Community'}
+          </span>
         </div>
         {post.priority === 'high' && <div className="priority-badge">HIGH PRIORITY</div>}
       </div>
@@ -240,6 +208,14 @@ const BulletinPost = ({ post }) => {
             {post.tags.map((tag, index) => (
               <span key={index} className="tag">#{tag}</span>
             ))}
+          </div>
+        )}
+
+        {post.tags && post.tags.length > 0 && threadCount > 1 && (
+          <div className="thread-cta">
+            <button className="view-thread-btn" onClick={() => onViewThread && onViewThread(post.tags[0])}>
+              View thread ({threadCount})
+            </button>
           </div>
         )}
       </div>
@@ -366,6 +342,8 @@ const CommunityBulletin = () => {
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [districtChoice, setDistrictChoice] = useState('');
   const [posts, setPosts] = useState([
     {
       id: 1,
@@ -442,8 +420,176 @@ const CommunityBulletin = () => {
       likes: 267,
       comments: 34,
       shares: 123
+    },
+    {
+      id: 5,
+      type: 'alert',
+      typeName: 'Tsunami Advisory',
+      typeIcon: '🌊',
+      title: 'Tsunami Advisory - Andaman & Nicobar Islands',
+      location: 'Port Blair, A&N',
+      source: 'INCOIS Tsunami Centre',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: 'Just now',
+      priority: 'high',
+      preview: 'Undersea seismic activity detected near Sumatra. No immediate threat, but advisory in effect for A&N coastline. Evacuation routes on standby.',
+      fullContent: 'An M6.5 undersea event has been recorded near the Sumatra trench. Model runs indicate no immediate impact to Indian mainland. Advisory issued for Andaman & Nicobar Islands: stay away from shore, secure boats, and follow local authority instructions. Next update in 30 minutes or upon significant change.',
+      images: [],
+      tags: ['TsunamiAdvisory', 'Andaman', 'INCOIS'],
+      likes: 120,
+      comments: 19,
+      shares: 75
+    },
+    {
+      id: 6,
+      type: 'update',
+      typeName: 'Storm Surge Update',
+      typeIcon: '🌪️',
+      title: 'Storm Surge Forecast - Kerala Coast',
+      location: 'Kollam to Kochi, Kerala',
+      source: 'IMD Storm Surge Unit',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: '30 minutes ago',
+      priority: 'high',
+      preview: '1.0–1.5 m positive surge expected during tonight’s high tide windows. Harbor authorities alert issued.',
+      fullContent: 'Numerical guidance indicates a 1.0–1.5 m storm surge along Kollam–Kochi stretch aligned with the 23:30–01:00 high tide. Harbor entries restricted; small crafts advised to move to inner channels. Beach access closed by district authorities until further notice.',
+      images: ['/api/placeholder/300/200'],
+      tags: ['StormSurge', 'Kerala', 'HighTide'],
+      likes: 211,
+      comments: 32,
+      shares: 110
+    },
+    {
+      id: 7,
+      type: 'alert',
+      typeName: 'Rip Current Alert',
+      typeIcon: '⚠️',
+      title: 'Rip Current Risk - Mumbai Beaches',
+      location: 'Juhu, Versova, Mumbai',
+      source: 'Mumbai Lifeguard Service',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: '45 minutes ago',
+      priority: 'high',
+      preview: 'Lifeguards report strong rip channels after noon. Red flag hoisted. Swimming prohibited.',
+      fullContent: 'Persistent long-period swells are creating strong rip channels near the northern groynes. Red flags are up. Do not enter the water. Parents are requested to keep children away from the surf zone. Follow lifeguard instructions at all times.',
+      images: ['/api/placeholder/300/200'],
+      tags: ['RipCurrent', 'Mumbai', 'BeachSafety'],
+      likes: 356,
+      comments: 61,
+      shares: 190
+    },
+    {
+      id: 8,
+      type: 'update',
+      typeName: 'Coastal Current Advisory',
+      typeIcon: '🧭',
+      title: 'Strong Southward Coastal Currents - Odisha',
+      location: 'Puri, Odisha',
+      source: 'INCOIS Ocean State Forecast',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: '2 hours ago',
+      priority: 'normal',
+      preview: 'Surface currents 0.8–1.0 m/s trending southward. Drifting and net entanglement risks elevated for small craft.',
+      fullContent: 'HF radar and model fields indicate persistent southward currents up to 1.0 m/s along the Odisha nearshore. Fisherfolk are advised to check moorings, avoid setting long drift nets, and use AIS reflectors if available. Conditions expected to ease after 24–36 hours.',
+      images: [],
+      tags: ['CoastalCurrent', 'Odisha', 'FishermenAdvisory'],
+      likes: 102,
+      comments: 14,
+      shares: 57
+    },
+    {
+      id: 9,
+      type: 'community',
+      typeName: 'Crowd Report',
+      typeIcon: '📱',
+      title: 'User Reports Flooded Jetty - Veraval',
+      location: 'Veraval, Gujarat',
+      source: 'Crowdsourced via Samudra‑Setu',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: '3 hours ago',
+      priority: 'normal',
+      preview: 'Multiple users shared images of overtopping waves at the fish landing jetty during spring tide.',
+      fullContent: 'Five independent submissions show overtopping at the Veraval jetty. Content verified by local moderator. Harbor master notified and barriers placed to restrict access. Please avoid the area until the next low tide recedes.',
+      images: ['/api/placeholder/300/200', '/api/placeholder/300/200'],
+      tags: ['Overtopping', 'Jetty', 'Gujarat'],
+      likes: 175,
+      comments: 23,
+      shares: 84
+    },
+    {
+      id: 10,
+      type: 'tip',
+      typeName: 'Preparedness Tip',
+      typeIcon: '🧳',
+      title: 'Cyclone Readiness Checklist for Coastal Families',
+      location: 'All Coastal Districts',
+      source: 'Disaster Management Authority',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: 'Yesterday',
+      priority: 'normal',
+      preview: 'Pack documents, medicines, water, radio, and a flashlight. Keep fuel tanks topped and phones charged.',
+      fullContent: 'Prepare a go-bag with IDs, emergency contacts, basic medicines, water, dry rations for 48 hours, torch with batteries, power bank, and a small first-aid kit. Identify nearest shelter and evacuation routes. For fishermen, secure nets and haul boats above HAT level where possible.',
+      images: [],
+      tags: ['Preparedness', 'Cyclone', 'FamilySafety'],
+      likes: 420,
+      comments: 52,
+      shares: 260
+    },
+    {
+      id: 11,
+      type: 'update',
+      typeName: 'Misinformation Check',
+      typeIcon: '🔎',
+      title: 'Viral “Tsunami Imminent in Chennai” Post Debunked',
+      location: 'Social Media',
+      source: 'ResQ‑Mate Fact‑Check',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: '4 hours ago',
+      priority: 'normal',
+      preview: 'No tsunami alert issued for Chennai. The circulated video is from 2018 Indonesia event.',
+      fullContent: 'Our moderator team matched the viral clip to a 2018 Indonesia video using visual similarity search. INCOIS confirms no tsunami alert for Chennai at present. Please rely on official bulletins and this app for updates.',
+      images: [],
+      tags: ['RumorControl', 'FactCheck', 'Tsunami'],
+      likes: 298,
+      comments: 40,
+      shares: 140
     }
   ]);
+
+  // Ingest client-side reports as community posts
+  useEffect(() => {
+    const mapReportToPost = (r) => ({
+      id: r.id,
+      type: 'community',
+      typeName: 'New Report',
+      typeIcon: '📱',
+      title: r.description?.slice(0, 80) || 'New hazard report',
+      location: r.location || 'Unspecified',
+      source: r.source || 'Samudra-Setu',
+      authorAvatar: '/api/placeholder/40/40',
+      timestamp: new Date(r.timestamp).toLocaleString(),
+      priority: r.severity === 'critical' ? 'high' : 'normal',
+      preview: r.description,
+      fullContent: r.description,
+      images: r.media ? [r.media] : [],
+      tags: [r.type || 'report'],
+      likes: 0,
+      comments: 0,
+      shares: 0
+    });
+
+    const seed = getReports().map(mapReportToPost);
+    if (seed.length) setPosts((prev) => [...seed, ...prev]);
+    const unsub = subscribeReports(() => {
+      const next = getReports().map(mapReportToPost);
+      setPosts((prev) => {
+        const existingIds = new Set(prev.map(p => p.id));
+        const merged = [...next.filter(p => !existingIds.has(p.id)), ...prev];
+        return merged;
+      });
+    });
+    return () => unsub();
+  }, []);
 
   const filteredPosts = posts.filter(post => {
     const matchesFilter = activeFilter === 'all' || 
@@ -460,10 +606,37 @@ const CommunityBulletin = () => {
     return matchesFilter && matchesSearch;
   });
 
+  // Simple event-thread grouping by first tag
+  const groupByFirstTag = (items) => {
+    const map = new Map();
+    items.forEach(p => {
+      const key = p.tags && p.tags.length ? p.tags[0] : `post-${p.id}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(p);
+    });
+    return Array.from(map.entries());
+  };
+
+  const grouped = groupByFirstTag(filteredPosts);
+
+  const handleViewThread = (tag) => {
+    setActiveFilter('all');
+    setSearchTerm(tag);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const allDistricts = ['Chennai','Puducherry','Goa','Kollam','Kochi','Mumbai','Puri','Veraval','Port Blair'];
+  const toggleSubscribe = () => {
+    if (!districtChoice) return alert('Select a district first');
+    if (subscriptions.includes(districtChoice)) {
+      setSubscriptions(subscriptions.filter(d => d !== districtChoice));
+    } else {
+      setSubscriptions([...subscriptions, districtChoice]);
+    }
+  };
+
   return (
     <div className="community-bulletin-page">
-      <Header />
-      
       <main className="main-content">
         <div className="page-header">
           <h1 className="page-title">
@@ -488,9 +661,16 @@ const CommunityBulletin = () => {
             />
 
             <div className="bulletin-feed">
-              {filteredPosts.length > 0 ? (
-                filteredPosts.map(post => (
-                  <BulletinPost key={post.id} post={post} />
+              {grouped.length > 0 ? (
+                grouped.map(([tag, items]) => (
+                  <div key={tag} className="thread-group">
+                    {tag && !String(tag).startsWith('post-') && (
+                      <div className="thread-header">#{tag} · {items.length} posts</div>
+                    )}
+                    {items.map(p => (
+                      <BulletinPost key={p.id} post={p} threadCount={items.length} onViewThread={handleViewThread} />
+                    ))}
+                  </div>
                 ))
               ) : (
                 <div className="no-results">
@@ -511,6 +691,22 @@ const CommunityBulletin = () => {
           <div className="bulletin-sidebar">
             <QuickStats />
             <WeatherWidget />
+            <div className="quick-actions">
+              <h3 className="widget-title">🔔 Push Notifications</h3>
+              <p>Select your coastal district to receive alerts on this device.</p>
+              <div className="subscribe-form">
+                <select className="subscribe-input" value={districtChoice} onChange={(e)=>setDistrictChoice(e.target.value)}>
+                  <option value="">Select district</option>
+                  {allDistricts.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                <button className="subscribe-btn" onClick={toggleSubscribe}>
+                  {subscriptions.includes(districtChoice) ? 'Unsubscribe' : 'Subscribe'}
+                </button>
+              </div>
+              {subscriptions.length > 0 && (
+                <div className="subscribe-note">Subscribed: {subscriptions.join(', ')}</div>
+              )}
+            </div>
             
             <div className="quick-actions">
               <h3 className="widget-title">⚡ Quick Actions</h3>
@@ -524,7 +720,7 @@ const CommunityBulletin = () => {
                 </button>
                 <button 
                   className="quick-action-btn report"
-                  onClick={() => navigate('/report-hazard')}
+                  onClick={() => navigate('/reporting')}
                 >
                   <span className="btn-icon">⚠️</span>
                   Report Hazard
